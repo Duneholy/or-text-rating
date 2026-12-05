@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>OR Rating</string>
+  <key>CFBundleDisplayName</key><string>OR Rating</string>
+  <key>CFBundleIdentifier</key><string>local.or-text-rating</string>
+  <key>CFBundleExecutable</key><string>ORRating</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>ORRating.icns</string>
+  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>1.2</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

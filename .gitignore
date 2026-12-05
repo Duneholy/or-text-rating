@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+*.app
+*.dmg
+*.icns
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+dist/
+__pycache__/
+rating.html
+ranking.html
