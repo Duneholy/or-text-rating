@@ -15,3 +15,6 @@ dist/
 __pycache__/
 rating.html
 ranking.html
+build/
+*.spec
+.venv/

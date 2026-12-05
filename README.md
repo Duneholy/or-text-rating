@@ -14,20 +14,43 @@ Open the app to see the 30 most-used paid text models over the last seven days. 
 
 ![AutoBench tooltip explaining workflow completion and guardrail scoring](docs/benchmark-tooltip.png)
 
-## Install on macOS
+## Download
 
-You need Python 3, curl, and Apple's Xcode Command Line Tools.
+Get the package for your platform from [GitHub Releases](https://github.com/Duneholy/or-text-rating/releases/latest).
+
+- **macOS 13 or later, Apple Silicon** — Open the DMG, drag **OR Rating** into **Applications**, and launch it. Requires Python 3 and curl. The app opens in a native window and refreshes on launch or with **⌘R**. The build is ad hoc signed and has no Apple notarization.
+- **Windows 10 or 11, x64** — Run **OR-Rating-Windows-x64.exe**. It generates a fresh ranking and opens it in your default browser. Python is bundled. The launcher uses the system curl and the executable has no Authenticode signature.
+
+## Build or run on Linux
+
+Install Python 3 and curl with your package manager. On Debian or Ubuntu:
 
 ```sh
-./build.sh
+sudo apt install python3 python3-venv curl
+git clone https://github.com/Duneholy/or-text-rating.git
+cd or-text-rating
+python3 launch.py
 ```
 
-Open the project's `dist` folder, drag **OR Rating.app** into **Applications**, and launch it. The app updates the ranking at startup. Click **Refresh** or press **⌘R** to fetch it again.
+To build a standalone executable on Linux:
 
-To generate a standalone browser snapshot, run `python3 rating.py --output ranking.html` and open the resulting file.
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install pyinstaller==6.16.0
+.venv/bin/python -m PyInstaller --clean --onefile --name or-rating launch.py
+./dist/or-rating
+```
+
+Build on the Linux architecture and distribution you want to target. The executable uses the system curl. To generate only the HTML on any platform, use `python3 launch.py --no-browser --output ranking.html`.
+
+## Build on macOS
+
+Install Python 3, curl, and Apple's Xcode Command Line Tools. Run `./build.sh` to build the app or `./package-macos.sh` to build the DMG. Outputs are under `dist/`.
 
 ## Local by default
 
-The app requests the public OpenRouter catalog and model cards. It stores the most recent ranking under `~/Library/Application Support/OR Rating/`. Token counts are calculated locally in the app and require no account or API key. The screenshots use public OpenRouter data and example token counts.
+The app requests the public OpenRouter catalog and model cards. It stores the last successful ranking in the user application-data directory. Token counts are calculated locally in the app and require no account or API key. The screenshots use public OpenRouter data and example token counts.
+
+Created by [Yury Mikhno](https://github.com/Duneholy).
 
 [MIT license](LICENSE) · [Data and benchmark attribution](NOTICE.md) · [Security policy](SECURITY.md)

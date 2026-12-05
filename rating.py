@@ -194,6 +194,7 @@ HTML_PAGE = """<!doctype html>
   h1 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 28px); font-weight: 600; letter-spacing: -.02em; }
   p { color: var(--secondary); margin: 0 0 24px; }
   time { white-space: nowrap; }
+  footer { margin-top: 20px; color: var(--secondary); font-size: 13px; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { color: var(--accent-hover); text-decoration: underline; }
   .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 10px;
@@ -252,6 +253,7 @@ Enter a token count to compare costs across all models.</p>
 <tbody>@@ROWS@@</tbody>
 </table>
 </div>
+<footer>© 2026 <a href="https://github.com/Duneholy">Yury Mikhno</a></footer>
 </main>
 <div id="column-tooltip" aria-hidden="true" hidden></div>
 <script>
@@ -396,12 +398,12 @@ def html_page(rows):
             .replace("@@ROWS@@", "\n".join(lines)))
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=30, help="number of unique paid models (default: 30)")
     parser.add_argument("--format", choices=("html", "json"), default="html")
     parser.add_argument("--output", type=Path, help="HTML path (default: ranking.html beside the script)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.output is not None and args.format != "html":
         parser.error("--output requires --format html")
     if args.limit < 1:
@@ -421,7 +423,7 @@ def main():
     else:
         path = args.output or Path(__file__).with_name("ranking.html")
         try:
-            temporary = path.with_suffix(".tmp")
+            temporary = path.with_name(path.name + ".tmp")
             temporary.write_text(html_page(rows), encoding="utf-8")
             temporary.replace(path)
         except OSError as error:
