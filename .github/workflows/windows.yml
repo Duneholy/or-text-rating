@@ -25,6 +25,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Generate and verify a ranking using the executable
         run: |
+          $shim = Join-Path $env:RUNNER_TEMP "broken-curl"
+          New-Item -ItemType Directory -Force $shim | Out-Null
+          Set-Content -Path (Join-Path $shim "curl.cmd") -Value 'exit /b 2'
+          $env:PATH = "$shim;$env:PATH"
           $page = Join-Path $env:RUNNER_TEMP "ranking.html"
           & .\dist\OR-Rating-Windows-x64.exe --no-browser --output $page
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

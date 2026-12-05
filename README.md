@@ -19,14 +19,14 @@ Open the app to see the 30 most-used paid text models over the last seven days. 
 Get the package for your platform from [GitHub Releases](https://github.com/Duneholy/or-text-rating/releases/latest).
 
 - **macOS 13 or later, Apple Silicon** — Open the DMG, drag **OR Rating** into **Applications**, and launch it. Requires Python 3 and curl. The app opens in a native window and refreshes on launch or with **⌘R**. The build is ad hoc signed and has no Apple notarization.
-- **Windows 10 or 11, x64** — Run **OR-Rating-Windows-x64.exe**. It generates a fresh ranking and opens it in your default browser. Python is bundled. The launcher uses the system curl and the executable has no Authenticode signature.
+- **Windows 10 or 11, x64** — Run **OR-Rating-Windows-x64.exe**. It generates a fresh ranking and opens it in your default browser. Python is bundled. The executable has no Authenticode signature.
 
 ## Build or run on Linux
 
-Install Python 3 and curl with your package manager. On Debian or Ubuntu:
+Install Python 3 with your package manager. On Debian or Ubuntu:
 
 ```sh
-sudo apt install python3 python3-venv curl
+sudo apt install python3 python3-venv
 git clone https://github.com/Duneholy/or-text-rating.git
 cd or-text-rating
 python3 launch.py
@@ -41,11 +41,11 @@ python3 -m venv .venv
 ./dist/or-rating
 ```
 
-Build on the Linux architecture and distribution you want to target. The executable uses the system curl. To generate only the HTML on any platform, use `python3 launch.py --no-browser --output ranking.html`.
+Build on the Linux architecture and distribution you want to target. To generate only the HTML on any platform, use `python3 launch.py --no-browser --output ranking.html`.
 
 ## Build on macOS
 
-Install Python 3, curl, and Apple's Xcode Command Line Tools. Run `./build.sh` to build the app or `./package-macos.sh` to build the DMG. Outputs are under `dist/`.
+Install Python 3 and Apple's Xcode Command Line Tools. Run `./build.sh` to build the app or `./package-macos.sh` to build the DMG. Outputs are under `dist/`.
 
 ## Local by default
 

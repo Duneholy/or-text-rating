@@ -9,9 +9,9 @@ from html import escape, unescape
 import json
 from pathlib import Path
 import re
-import subprocess
 import sys
 from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
 
 BASE = "https://openrouter.ai"
 CATALOG = BASE + "/api/frontend/v1/public/catalog/models/find"
@@ -31,12 +31,9 @@ BENCHMARKS = {
 
 
 def fetch(url):
-    result = subprocess.run(
-        ["curl", "-fsSL", "--compressed", "--retry", "2",
-         "--connect-timeout", "8", "--max-time", "25", url],
-        capture_output=True, check=True,
-    )
-    return result.stdout.decode("utf-8")
+    request = Request(url, headers={"User-Agent": "OR-Rating/1.3.1"})
+    with urlopen(request, timeout=25) as response:
+        return response.read().decode("utf-8")
 
 
 def group_key(model):
@@ -101,7 +98,7 @@ def card(model):
         match = re.search(r"In / out price\s+\$([\d.,]+)\s*/\s*\$([\d.,]+)\s*per 1M", visible)
         if match:
             input_price, output_price = (value.replace(",", "") for value in match.groups())
-    except (subprocess.CalledProcessError, UnicodeError):
+    except (OSError, UnicodeError):
         print(f"Warning: {slug} card unavailable. Using catalog prices.", file=sys.stderr)
 
     return {
@@ -415,7 +412,7 @@ def main(argv=None):
         rows = select_rows(models, args.limit)
         if len(rows) < args.limit:
             raise ValueError(f"only {len(rows)} eligible model groups found")
-    except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError) as error:
+    except (OSError, KeyError, TypeError, ValueError) as error:
         print(f"OpenRouter error: {error}", file=sys.stderr)
         return 1
     if args.format == "json":
