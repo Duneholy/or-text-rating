@@ -31,7 +31,7 @@ BENCHMARKS = {
 
 
 def fetch(url):
-    request = Request(url, headers={"User-Agent": "OR-Rating/1.3.1"})
+    request = Request(url, headers={"User-Agent": "OR-Rating/1.3.2"})
     with urlopen(request, timeout=25) as response:
         return response.read().decode("utf-8")
 
@@ -122,7 +122,7 @@ def is_paid_text_model(model):
     return any(Decimal(pricing.get(kind) or "0") > 0 for kind in ("prompt", "completion"))
 
 
-def select_rows(models, limit):
+def select_rows(models, limit, progress=None):
     models = [model for model in models if is_paid_text_model(model)]
     groups = {}
     for model in models:
@@ -139,7 +139,7 @@ def select_rows(models, limit):
     with ThreadPoolExecutor(max_workers=8) as pool:
         cards = pool.map(card, (model for group in candidates for model in group))
         rows = []
-        for group in candidates:
+        for number, group in enumerate(candidates, 1):
             pairs = [(next(cards), model) for model in group]
 
             def priority(pair):
@@ -149,6 +149,8 @@ def select_rows(models, limit):
 
             row, _ = max(pairs, key=priority)
             rows.append(row)
+            if progress and (number % 5 == 0 or number == len(candidates)):
+                progress(f"Checked {number}/{len(candidates)} model groups.")
 
         positions = {}
         for index, model in enumerate(models):
@@ -395,7 +397,7 @@ def html_page(rows):
             .replace("@@ROWS@@", "\n".join(lines)))
 
 
-def main(argv=None):
+def main(argv=None, progress=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=30, help="number of unique paid models (default: 30)")
     parser.add_argument("--format", choices=("html", "json"), default="html")
@@ -408,8 +410,12 @@ def main(argv=None):
 
     params = urlencode({"output_modalities": "text", "order": "most-popular"})
     try:
+        if progress:
+            progress("Downloading the OpenRouter catalog…")
         models = json.loads(fetch(f"{CATALOG}?{params}"))["data"]["models"]
-        rows = select_rows(models, args.limit)
+        if progress:
+            progress("Catalog downloaded. Checking prices and benchmarks…")
+        rows = select_rows(models, args.limit, progress)
         if len(rows) < args.limit:
             raise ValueError(f"only {len(rows)} eligible model groups found")
     except (OSError, KeyError, TypeError, ValueError) as error:

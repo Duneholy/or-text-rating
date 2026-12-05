@@ -23,6 +23,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m PyInstaller --clean --onefile --name OR-Rating-Windows-x64 launch.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build pre-extracted Windows package
+        run: |
+          python -m PyInstaller --onedir --name OR-Rating launch.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\dist\OR-Rating\OR-Rating.exe --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive -Path dist/OR-Rating -DestinationPath dist/OR-Rating-Windows-x64.zip
       - name: Generate and verify a ranking using the executable
         run: |
           $shim = Join-Path $env:RUNNER_TEMP "broken-curl"
@@ -39,5 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: OR-Rating-Windows-x64
-          path: dist/OR-Rating-Windows-x64.exe
+          path: |
+            dist/OR-Rating-Windows-x64.exe
+            dist/OR-Rating-Windows-x64.zip
           if-no-files-found: error

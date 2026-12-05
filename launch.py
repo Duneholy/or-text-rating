@@ -7,7 +7,6 @@ from pathlib import Path
 import sys
 import webbrowser
 
-import rating
 
 
 def data_directory():
@@ -25,17 +24,29 @@ def main():
     parser.add_argument("--output", type=Path, help="override the HTML snapshot path")
     parser.add_argument("--no-browser", action="store_true", help="generate the snapshot only")
     args = parser.parse_args()
+    print("OR Rating is starting…", flush=True)
+    import rating
+
     page = (args.output or data_directory() / "ranking.html").resolve()
     try:
         page.parent.mkdir(parents=True, exist_ok=True)
-        status = rating.main(["--output", str(page)])
+        status = rating.main(["--output", str(page)], progress=lambda line: print(line, flush=True))
         if status:
+            if page.is_file():
+                print(f"Previous snapshot: {page}", file=sys.stderr)
             return status
-        if not args.no_browser and not webbrowser.open(page.as_uri()):
-            print("Open the HTML path above in your browser.", file=sys.stderr)
+        if not args.no_browser:
+            print(f"Opening the ranking: {page}", flush=True)
+            if sys.platform == "win32":
+                os.startfile(str(page))
+            elif not webbrowser.open(page.as_uri()):
+                print(f"Open this file in your browser: {page}", file=sys.stderr)
+                return 1
         return 0
     except OSError as error:
         print(f"OR Rating: {error}", file=sys.stderr)
+        if page.is_file():
+            print(f"Open this file in your browser: {page}", file=sys.stderr)
         return 1
 
 
