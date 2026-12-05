@@ -2,14 +2,18 @@
 """Create a fresh OpenRouter text-model ranking with an offline cost calculator."""
 
 import argparse
+import gzip
+from http.client import HTTPException
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from html import escape, unescape
 import json
 from pathlib import Path
 import re
 import sys
+from time import sleep, time
+from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
@@ -31,9 +35,42 @@ BENCHMARKS = {
 
 
 def fetch(url):
-    request = Request(url, headers={"User-Agent": "OR-Rating/1.3.2"})
-    with urlopen(request, timeout=25) as response:
-        return response.read().decode("utf-8")
+    request = Request(url, headers={"User-Agent": "OR-Rating/1.3.1", "Accept-Encoding": "gzip"})
+    for delay, timeout in ((0, 10), (1, 15), (3, 20)):
+        sleep(delay)
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                payload = response.read()
+                if response.headers.get("Content-Encoding", "").lower() == "gzip":
+                    payload = gzip.decompress(payload)
+                return payload.decode("utf-8")
+        except HTTPError as error:
+            if error.code not in {408, 425, 429, 500, 502, 503, 504} or delay == 3:
+                raise
+            retry_after = error.headers.get("Retry-After", "")
+            if retry_after.isdigit():
+                sleep(min(int(retry_after), 10))
+        except (OSError, EOFError, HTTPException, UnicodeError):
+            if delay == 3:
+                raise
+
+
+def read_benchmark_cache(path):
+    try:
+        entries = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(entries, dict):
+        return {}
+    cutoff = time() - 14 * 86400
+    return {
+        slug: entry for slug, entry in entries.items()
+        if isinstance(entry, dict)
+        and isinstance(entry.get("time"), (float, int))
+        and entry["time"] >= cutoff
+        and isinstance(entry.get("scores"), dict)
+        and entry["scores"]
+    }
 
 
 def group_key(model):
@@ -79,7 +116,7 @@ def benchmark_pair(html):
     return max(scores.items(), key=priority, default=("", {}))
 
 
-def card(model):
+def card(model, benchmark_cache):
     slug = model_slug(model)
     url = BASE + "/" + quote(slug, safe="/:~")
     pricing = model["endpoint"].get("pricing") or {}
@@ -89,7 +126,7 @@ def card(model):
         return format((Decimal(value) * 1_000_000).normalize(), "f") if value is not None else None
 
     input_price, output_price = from_catalog("prompt"), from_catalog("completion")
-    variant, scores = "", {}
+    variant, scores, cached_from = "", {}, None
     try:
         # The card embeds its benchmark table in the server-rendered HTML.
         html = fetch(url)
@@ -98,8 +135,14 @@ def card(model):
         match = re.search(r"In / out price\s+\$([\d.,]+)\s*/\s*\$([\d.,]+)\s*per 1M", visible)
         if match:
             input_price, output_price = (value.replace(",", "") for value in match.groups())
-    except (OSError, UnicodeError):
-        print(f"Warning: {slug} card unavailable. Using catalog prices.", file=sys.stderr)
+    except (OSError, EOFError, HTTPException, UnicodeError) as error:
+        print(f"Warning: {slug} card unavailable after retries: {error}. Using catalog prices.", file=sys.stderr)
+
+    if not scores and slug in benchmark_cache:
+        cached = benchmark_cache[slug]
+        variant = cached.get("variant") or ""
+        scores = cached["scores"]
+        cached_from = datetime.fromtimestamp(cached["time"], timezone.utc).date().isoformat()
 
     return {
         "name": model.get("short_name") or model["name"],
@@ -109,6 +152,7 @@ def card(model):
         "output_usd_per_million": output_price,
         **{field: scores.get(metric) for metric, field in BENCHMARKS.items()},
         "benchmark_variant": variant or None,
+        "benchmarks_cached_from": cached_from,
     }
 
 
@@ -122,7 +166,8 @@ def is_paid_text_model(model):
     return any(Decimal(pricing.get(kind) or "0") > 0 for kind in ("prompt", "completion"))
 
 
-def select_rows(models, limit, progress=None):
+def select_rows(models, limit, progress=None, benchmark_cache=None):
+    benchmark_cache = benchmark_cache or {}
     models = [model for model in models if is_paid_text_model(model)]
     groups = {}
     for model in models:
@@ -136,8 +181,8 @@ def select_rows(models, limit, progress=None):
         preferred = next((model for model in models if model["slug"] == PREFERRED.get(key)), None)
         candidates.append([preferred] if preferred else group)
 
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        cards = pool.map(card, (model for group in candidates for model in group))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        cards = pool.map(lambda model: card(model, benchmark_cache), (model for group in candidates for model in group))
         rows = []
         for number, group in enumerate(candidates, 1):
             pairs = [(next(cards), model) for model in group]
@@ -237,7 +282,7 @@ HTML_PAGE = """<!doctype html>
 <main>
 <h1>OpenRouter Weekly Text Model Ranking</h1>
 <p>@@COUNT@@ paid models · Updated <time>@@UPDATED@@</time>. Rates are in USD per million tokens.
-Enter a token count to compare costs across all models.</p>
+Enter a token count to compare costs across all models. Cached benchmark scores show their date in the tooltip.</p>
 <div class="calculator" role="group" aria-label="Token counts for all models">
   <label>Input tokens
     <input id="input-tokens" type="number" min="0" max="9007199254740991" step="1" inputmode="numeric" placeholder="e.g. 50000">
@@ -383,6 +428,9 @@ def html_page(rows):
         cells.extend(numeric_cell(value) for value in values)
         variant = row["benchmark_variant"]
         source = f"Artificial Analysis · {variant}" if variant else "Artificial Analysis"
+        cached_from = row.get("benchmarks_cached_from")
+        if cached_from:
+            source += f" · cached benchmark from {cached_from} UTC"
         for field in BENCHMARKS.values():
             cells.append(numeric_cell(row[field], "%" if field.endswith("_pct") else "", source))
         for kind, price in zip(("input", "output"), values):
@@ -402,11 +450,17 @@ def main(argv=None, progress=None):
     parser.add_argument("--limit", type=int, default=30, help="number of unique paid models (default: 30)")
     parser.add_argument("--format", choices=("html", "json"), default="html")
     parser.add_argument("--output", type=Path, help="HTML path (default: ranking.html beside the script)")
+    parser.add_argument("--cache", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     if args.output is not None and args.format != "html":
         parser.error("--output requires --format html")
     if args.limit < 1:
         parser.error("--limit must be at least 1")
+
+    cache = args.cache or (args.output.with_name("benchmarks-cache.json") if args.output else None)
+    benchmark_cache = read_benchmark_cache(Path(__file__).with_name("benchmark-seed.json"))
+    if cache:
+        benchmark_cache.update(read_benchmark_cache(cache))
 
     params = urlencode({"output_modalities": "text", "order": "most-popular"})
     try:
@@ -415,12 +469,23 @@ def main(argv=None, progress=None):
         models = json.loads(fetch(f"{CATALOG}?{params}"))["data"]["models"]
         if progress:
             progress("Catalog downloaded. Checking prices and benchmarks…")
-        rows = select_rows(models, args.limit, progress)
+        rows = select_rows(models, args.limit, progress, benchmark_cache)
         if len(rows) < args.limit:
             raise ValueError(f"only {len(rows)} eligible model groups found")
-    except (OSError, KeyError, TypeError, ValueError) as error:
+    except (OSError, EOFError, HTTPException, KeyError, TypeError, ValueError) as error:
         print(f"OpenRouter error: {error}", file=sys.stderr)
         return 1
+    if cache:
+        for row in rows:
+            scores = {name: row[field] for name, field in BENCHMARKS.items() if row[field] is not None}
+            if scores and not row["benchmarks_cached_from"]:
+                benchmark_cache[row["slug"]] = {"time": time(), "variant": row["benchmark_variant"], "scores": scores}
+        try:
+            temporary_cache = cache.with_suffix(".tmp")
+            temporary_cache.write_text(json.dumps(benchmark_cache), encoding="utf-8")
+            temporary_cache.replace(cache)
+        except OSError as error:
+            print(f"Warning: unable to save benchmark cache: {error}", file=sys.stderr)
     if args.format == "json":
         print(json.dumps(rows, ensure_ascii=False, indent=2))
     else:

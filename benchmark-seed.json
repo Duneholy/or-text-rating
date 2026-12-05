@@ -1,0 +1,309 @@
+{
+  "amazon/ergo-1.0": {
+    "scores": {
+      "AA-Omniscience Accuracy": 34.0,
+      "AA-Omniscience Non-Hallucination Rate": 77.4,
+      "AutomationBench-AA": 69.0,
+      "HLE-Diamond": 20.5,
+      "Intelligence Index": 38.0
+    },
+    "time": 1796473773.5763998,
+    "variant": "Amazon Ergo"
+  },
+  "anthropic/claude-fable-5.2": {
+    "scores": {
+      "AA-Omniscience Accuracy": 79.1,
+      "AA-Omniscience Non-Hallucination Rate": 40.7,
+      "AutomationBench-AA": 76.4,
+      "HLE-Diamond": 80.2,
+      "Intelligence Index": 65.0
+    },
+    "time": 1796473773.576401,
+    "variant": "Claude Fable 5.2 (Max, Default Fallback)"
+  },
+  "anthropic/claude-haiku-5.5": {
+    "scores": {
+      "AA-Omniscience Accuracy": 34.7,
+      "AA-Omniscience Non-Hallucination Rate": 65.8,
+      "AutomationBench-AA": 35.4,
+      "HLE-Diamond": 29.6,
+      "Intelligence Index": 37.0
+    },
+    "time": 1796473773.576396,
+    "variant": "Claude Haiku 5.5 (Max)"
+  },
+  "anthropic/claude-opus-5.5": {
+    "scores": {
+      "AA-Omniscience Accuracy": 65.5,
+      "AA-Omniscience Non-Hallucination Rate": 49.7,
+      "AutomationBench-AA": 69.5,
+      "HLE-Diamond": 67.9,
+      "Intelligence Index": 59.0
+    },
+    "time": 1796473773.576389,
+    "variant": "Claude Opus 5.5 (Max, Default Fallback)"
+  },
+  "anthropic/claude-sonnet-5.5": {
+    "scores": {
+      "AA-Omniscience Accuracy": 51.5,
+      "AA-Omniscience Non-Hallucination Rate": 56.7,
+      "AutomationBench-AA": 71.8,
+      "HLE-Diamond": 53.3,
+      "Intelligence Index": 55.0
+    },
+    "time": 1796473773.576397,
+    "variant": "Claude Sonnet 5.5 (Max, Default Fallback)"
+  },
+  "deepseek/deepseek-v4-pro-0813": {
+    "scores": {
+      "AA-Omniscience Accuracy": 45.2,
+      "AA-Omniscience Non-Hallucination Rate": 5.9,
+      "AutomationBench-AA": 56.7,
+      "HLE-Diamond": 19.5,
+      "Intelligence Index": 23.0
+    },
+    "time": 1796473773.576409,
+    "variant": "DeepSeek V4 Pro 0813 (Max)"
+  },
+  "deepseek/deepseek-v4.1-flash-1017": {
+    "scores": {
+      "AA-Omniscience Accuracy": 39.6,
+      "AA-Omniscience Non-Hallucination Rate": 35.9,
+      "AutomationBench-AA": 66.6,
+      "HLE-Diamond": 25.3,
+      "Intelligence Index": 32.0
+    },
+    "time": 1796473773.576385,
+    "variant": "DeepSeek V4.1 Flash 1017 (Max)"
+  },
+  "google/gemini-3.8-flash": {
+    "scores": {
+      "AA-Omniscience Accuracy": 50.5,
+      "AA-Omniscience Non-Hallucination Rate": 44.9,
+      "AutomationBench-AA": 59.9,
+      "HLE-Diamond": 33.1,
+      "Intelligence Index": 31.0
+    },
+    "time": 1796473773.576399,
+    "variant": "Gemini 3.8 Flash (High)"
+  },
+  "google/gemini-4-carbon": {
+    "scores": {
+      "AA-Omniscience Accuracy": 58.3,
+      "AA-Omniscience Non-Hallucination Rate": 88.6,
+      "AutomationBench-AA": 77.8,
+      "HLE-Diamond": 69.1,
+      "Intelligence Index": 60.0
+    },
+    "time": 1796473773.57641,
+    "variant": "Gemini 4 Carbon (High)"
+  },
+  "google/gemini-4-neon": {
+    "scores": {
+      "AA-Omniscience Accuracy": 60.5,
+      "AA-Omniscience Non-Hallucination Rate": 85.6,
+      "AutomationBench-AA": 79.3,
+      "HLE-Diamond": 71.3,
+      "Intelligence Index": 62.0
+    },
+    "time": 1796473773.576393,
+    "variant": "Gemini 4 Neon (Xhigh)"
+  },
+  "google/gemma-4-31b-it": {
+    "scores": {
+      "AA-Omniscience Accuracy": 19.9,
+      "AA-Omniscience Non-Hallucination Rate": 14.5,
+      "AutomationBench-AA": 4.9,
+      "HLE-Diamond": 7.2,
+      "Intelligence Index": 4.0
+    },
+    "time": 1796473773.576412,
+    "variant": "Gemma 4 31B (Reasoning)"
+  },
+  "meta/muse-ember": {
+    "scores": {
+      "AA-Omniscience Accuracy": 21.1,
+      "AA-Omniscience Non-Hallucination Rate": 82.6,
+      "AutomationBench-AA": 68.1,
+      "HLE-Diamond": 25.1,
+      "Intelligence Index": 36.0
+    },
+    "time": 1796473773.576402,
+    "variant": "Muse Ember (Max)"
+  },
+  "minimax/minimax-m3.1-flash": {
+    "scores": {
+      "AA-Omniscience Accuracy": 45.1,
+      "AA-Omniscience Non-Hallucination Rate": 6.3,
+      "AutomationBench-AA": 72.5,
+      "HLE-Diamond": 28.1,
+      "Intelligence Index": 29.0
+    },
+    "time": 1796473773.576392,
+    "variant": "MiniMax-M3.1-Flash"
+  },
+  "moonshotai/kimi-k3": {
+    "scores": {
+      "AA-Omniscience Accuracy": 42.4,
+      "AA-Omniscience Non-Hallucination Rate": 23.4,
+      "AutomationBench-AA": 49.3,
+      "HLE-Diamond": 14.0,
+      "Intelligence Index": 17.0
+    },
+    "time": 1796473773.5764108,
+    "variant": "Kimi K3 (Low)"
+  },
+  "moonshotai/kimi-k3.1-pro": {
+    "scores": {
+      "AA-Omniscience Accuracy": 48.9,
+      "AA-Omniscience Non-Hallucination Rate": 62.7,
+      "AutomationBench-AA": 73.3,
+      "HLE-Diamond": 37.3,
+      "Intelligence Index": 47.0
+    },
+    "time": 1796473773.576391,
+    "variant": "Kimi K3.1 Pro"
+  },
+  "openai/gpt-6-luna": {
+    "scores": {
+      "AA-Omniscience Accuracy": 39.6,
+      "AA-Omniscience Non-Hallucination Rate": 20.6,
+      "AutomationBench-AA": 53.2,
+      "HLE-Diamond": 22.2,
+      "Intelligence Index": 28.0
+    },
+    "time": 1796473773.5763898,
+    "variant": "GPT-6 Luna (Max)"
+  },
+  "openai/gpt-6.1-terra": {
+    "scores": {
+      "AA-Omniscience Accuracy": 47.6,
+      "AA-Omniscience Non-Hallucination Rate": 65.5,
+      "AutomationBench-AA": 60.2,
+      "HLE-Diamond": 47.3,
+      "Intelligence Index": 51.0
+    },
+    "time": 1796473773.576403,
+    "variant": "GPT-6.1 Terra (Max)"
+  },
+  "openai/gpt-6.2-astra": {
+    "scores": {
+      "AA-Omniscience Accuracy": 68.6,
+      "AA-Omniscience Non-Hallucination Rate": 40.9,
+      "AutomationBench-AA": 77.2,
+      "HLE-Diamond": 72.2,
+      "Intelligence Index": 62.0
+    },
+    "time": 1796473773.576406,
+    "variant": "GPT-6.2 Astra (Max)"
+  },
+  "openai/gpt-6.2-sol": {
+    "scores": {
+      "AA-Omniscience Accuracy": 61.6,
+      "AA-Omniscience Non-Hallucination Rate": 44.6,
+      "AutomationBench-AA": 71.3,
+      "HLE-Diamond": 64.0,
+      "Intelligence Index": 57.0
+    },
+    "time": 1796473773.576399,
+    "variant": "GPT-6.2 Sol (Max)"
+  },
+  "qwen/qwen3.8-flash": {
+    "scores": {
+      "AA-Omniscience Accuracy": 23.5,
+      "AA-Omniscience Non-Hallucination Rate": 53.2,
+      "AutomationBench-AA": 55.9,
+      "HLE-Diamond": 16.3,
+      "Intelligence Index": 28.0
+    },
+    "time": 1796473773.576407,
+    "variant": "Qwen3.8-Flash-Next"
+  },
+  "tencent/hy4": {
+    "scores": {
+      "AA-Omniscience Accuracy": 50.0,
+      "AA-Omniscience Non-Hallucination Rate": 10.9,
+      "AutomationBench-AA": 65.6,
+      "HLE-Diamond": 32.7,
+      "Intelligence Index": 35.0
+    },
+    "time": 1796473773.576403,
+    "variant": "Tencent Hy4"
+  },
+  "tencent/hy4-flash": {
+    "scores": {
+      "AA-Omniscience Accuracy": 35.2,
+      "AA-Omniscience Non-Hallucination Rate": 7.6,
+      "AutomationBench-AA": 61.0,
+      "HLE-Diamond": 17.9,
+      "Intelligence Index": 24.0
+    },
+    "time": 1796473773.5763872,
+    "variant": "Tencent Hy4 Flash"
+  },
+  "thinkingmachines/inkling-2-small": {
+    "scores": {
+      "AA-Omniscience Accuracy": 33.8,
+      "AA-Omniscience Non-Hallucination Rate": 73.3,
+      "AutomationBench-AA": 45.6,
+      "HLE-Diamond": 28.7,
+      "Intelligence Index": 31.0
+    },
+    "time": 1796473773.5764039,
+    "variant": "Inkling 2 Small"
+  },
+  "xiaomi/mimo-v2.6-flash": {
+    "scores": {
+      "AA-Omniscience Accuracy": 27.2,
+      "AA-Omniscience Non-Hallucination Rate": 47.8,
+      "AutomationBench-AA": 64.1,
+      "HLE-Diamond": 13.7,
+      "Intelligence Index": 27.0
+    },
+    "time": 1796473773.5763981,
+    "variant": "MiMo-V2.6-Flash"
+  },
+  "xiaomi/mimo-v2.6-pro": {
+    "scores": {
+      "AA-Omniscience Accuracy": 34.8,
+      "AA-Omniscience Non-Hallucination Rate": 39.8,
+      "AutomationBench-AA": 58.6,
+      "HLE-Diamond": 15.2,
+      "Intelligence Index": 30.0
+    },
+    "time": 1796473773.576409,
+    "variant": "MiMo-V2.6-Pro"
+  },
+  "z-ai/glm-5.2": {
+    "scores": {
+      "AA-Omniscience Accuracy": 21.1,
+      "AA-Omniscience Non-Hallucination Rate": 74.1,
+      "AutomationBench-AA": 28.4,
+      "HLE-Diamond": 17.7
+    },
+    "time": 1796473773.576405,
+    "variant": "GLM-5.2 (Max)"
+  },
+  "z-ai/glm-5.3": {
+    "scores": {
+      "AA-Omniscience Accuracy": 32.3,
+      "AA-Omniscience Non-Hallucination Rate": 61.1,
+      "AutomationBench-AA": 62.2,
+      "HLE-Diamond": 17.9,
+      "Intelligence Index": 32.0
+    },
+    "time": 1796473773.576394,
+    "variant": "GLM-5.3 (Max)"
+  },
+  "z-ai/glm-5.3-flash": {
+    "scores": {
+      "AA-Omniscience Accuracy": 28.2,
+      "AA-Omniscience Non-Hallucination Rate": 61.7,
+      "AutomationBench-AA": 60.4,
+      "HLE-Diamond": 18.2,
+      "Intelligence Index": 28.0
+    },
+    "time": 1796473773.5763881,
+    "variant": "GLM-5.3-Flash (Max)"
+  }
+}

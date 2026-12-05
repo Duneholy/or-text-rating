@@ -11,6 +11,7 @@ swiftc -module-cache-path "$project/dist/.swift-cache" "$project/icon.swift" -o 
 "$project/dist/draw-icon" "$iconset"
 iconutil -c icns "$iconset" -o "$bundle/Contents/Resources/ORRating.icns"
 cp "$project/Info.plist" "$bundle/Contents/Info.plist"
+cp "$project/benchmark-seed.json" "$bundle/Contents/Resources/benchmark-seed.json"
 cp "$project/rating.py" "$bundle/Contents/Resources/rating.py"
 codesign --force --sign - "$bundle"
 codesign --verify --strict "$bundle"

@@ -19,7 +19,7 @@ Open the app to see the 30 most-used paid text models over the last seven days. 
 Get the package for your platform from [GitHub Releases](https://github.com/Duneholy/or-text-rating/releases/latest).
 
 - **macOS 13 or later, Apple Silicon** — Open the DMG, drag **OR Rating** into **Applications**, and launch it. Requires Python 3 and curl. The app opens in a native window and refreshes on launch or with **⌘R**. The build is ad hoc signed and has no Apple notarization.
-- **Windows 10 or 11, x64** — Run **OR-Rating-Windows-x64.exe**. It generates a fresh ranking and opens it in your default browser. Python is bundled. If the single-file EXE stalls before printing a startup message, extract the Windows ZIP and run the enclosed OR-Rating.exe. The executable has no Authenticode signature.
+- **Windows 10 or 11, x64** — Run **OR-Rating-Windows-x64.exe**. It generates a fresh ranking and opens it in your default browser. Python is bundled. The executable has no Authenticode signature.
 
 ## Build or run on Linux
 
@@ -37,7 +37,7 @@ To build a standalone executable on Linux:
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install pyinstaller==6.16.0
-.venv/bin/python -m PyInstaller --clean --onefile --name or-rating launch.py
+.venv/bin/python -m PyInstaller --clean --onefile --add-data "benchmark-seed.json:." --name or-rating launch.py
 ./dist/or-rating
 ```
 
@@ -49,7 +49,7 @@ Install Python 3 and Apple's Xcode Command Line Tools. Run `./build.sh` to build
 
 ## Local by default
 
-The app requests the public OpenRouter catalog and model cards. It stores the last successful ranking in the user application-data directory. Token counts are calculated locally in the app and require no account or API key. The screenshots use public OpenRouter data and example token counts.
+The app requests the public OpenRouter catalog and model cards. It stores the last successful ranking and recent benchmark scores in the user application-data directory. If a model card cannot be downloaded, the app uses catalog rates and recent Artificial Analysis scores when available. Cached scores show their date in the column tooltip. Token counts are calculated locally in the app and require no account or API key. The screenshots use public OpenRouter data and example token counts.
 
 Created by [Yury Mikhno](https://github.com/Duneholy).
 
