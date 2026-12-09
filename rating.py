@@ -6,7 +6,7 @@ import gzip
 from http.client import HTTPException
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from html import escape, unescape
 import json
 from pathlib import Path
@@ -244,15 +244,19 @@ HTML_PAGE = """<!doctype html>
   .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 10px;
     background: var(--surface); box-shadow: 0 6px 20px -8px #0008; }
   table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-  th, td { padding: 8px clamp(4px, .7vw, 9px); border-bottom: 1px solid var(--line); text-align: left; }
+  th, td { padding: 8px clamp(4px, .7vw, 9px); border-bottom: 1px solid var(--line); text-align: left;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   th { background: var(--elevated); font-size: 11px; line-height: 1.3; }
   th[aria-sort] { color: var(--accent); }
   th:nth-child(1) { width: 6%; }
-  th:nth-child(2) { width: 17%; }
-  th:nth-child(3), th:nth-child(4), th:nth-child(6) { width: 7%; }
-  th:nth-child(5), th:nth-child(7), th:nth-child(8), th:nth-child(10), th:nth-child(11) { width: 9%; }
+  th:nth-child(2) { width: 16%; }
+  th:nth-child(3), th:nth-child(4) { width: 7%; }
+  th:nth-child(5), th:nth-child(6) { width: 6%; }
+  th:nth-child(7), th:nth-child(8) { width: 9%; }
   th:nth-child(9) { width: 11%; }
-  th button, td { overflow-wrap: anywhere; }
+  th:nth-child(10), th:nth-child(11) { width: 8%; }
+  th:nth-child(12) { width: 7%; }
+  th button, td a, td output { white-space: nowrap; }
   td { font: 11px/1.35 var(--mono); }
   td:nth-child(2) { font: 500 13px/1.35 var(--ui); }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
@@ -305,7 +309,8 @@ const table = document.querySelector("table");
 const body = table.tBodies[0];
 const headers = [...table.tHead.rows[0].cells];
 const dollars = new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 12
+  style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 5,
+  roundingMode: "halfExpand"
 });
 const names = new Intl.Collator("en-US", {numeric: true, sensitivity: "base"});
 let sortIndex = 0;
@@ -328,12 +333,27 @@ function sortRows() {
   body.append(...rows);
 }
 
+function shownDollars(value) {
+  return Number(dollars.format(value).replace(/[^0-9.-]/g, ""));
+}
+
 function updateCost(cell, tokens) {
   const price = cell.dataset.price;
   const cost = Number.isSafeInteger(tokens) && tokens >= 0 && price !== ""
     ? tokens * (Number(price) / 1000000) : null;
-  cell.dataset.value = cost === null ? "" : String(cost);
-  cell.querySelector("output").value = cost === null ? "—" : dollars.format(cost);
+  const shown = cost === null ? null : shownDollars(cost);
+  cell.dataset.value = shown === null ? "" : String(shown);
+  cell.querySelector("output").value = shown === null ? "—" : dollars.format(shown);
+}
+
+function updateSum(row) {
+  const input = row.querySelector('output[for="input-tokens"]').closest("td").dataset.value;
+  const output = row.querySelector('output[for="output-tokens"]').closest("td").dataset.value;
+  const sum = input !== "" && output !== "" ? Number(input) + Number(output) : null;
+  const shown = sum === null || !Number.isFinite(sum) ? null : shownDollars(sum);
+  const cell = row.querySelector("td[data-kind=sum]");
+  cell.dataset.value = shown === null ? "" : String(shown);
+  cell.querySelector("output").value = shown === null ? "—" : dollars.format(shown);
 }
 
 const tooltip = document.querySelector("#column-tooltip");
@@ -379,6 +399,7 @@ document.querySelectorAll(".calculator input").forEach((input) => {
   const outputs = [...body.querySelectorAll(`output[for="${input.id}"]`)];
   input.addEventListener("input", () => {
     for (const output of outputs) updateCost(output.closest("td"), input.valueAsNumber);
+    for (const row of body.rows) updateSum(row);
     if (headers[sortIndex].dataset.type === "cost") sortRows();
   });
 });
@@ -388,19 +409,27 @@ document.querySelectorAll(".calculator input").forEach((input) => {
 """
 
 
+def round_dollars(value):
+    if value is None:
+        return None
+    amount = Decimal(str(value)).quantize(Decimal("0.00001"), rounding=ROUND_HALF_UP)
+    return format(amount.normalize(), "f")
+
+
 def html_page(rows):
     columns = [
         ("#rank", "number", "Position by tokens processed on OpenRouter over the last seven days, after filtering and deduplication."),
         ("Model", "text", "Model name. The link opens its OpenRouter card."),
         ("Input, $", "number", "Listed price in USD per million input tokens."),
         ("Output, $", "number", "Listed price in USD per million output tokens."),
-        ("Intelligence", "number", "Artificial Analysis Intelligence Index. Composite score spanning reasoning, coding, science, and agent tasks."),
+        ("AAI", "number", "Artificial Analysis Intelligence Index. Composite score spanning reasoning, coding, science, and agent tasks."),
         ("HLE💎", "number", "HLE-Diamond. Percentage correct on challenging knowledge and reasoning questions."),
         ("AutoBench", "number", "AutomationBench-AA scores completion of simulated SaaS workflows through APIs. A guardrail violation gives zero credit for the task."),
         ("Fact accuracy", "number", "AA-Omniscience Accuracy. Percentage of factual questions answered correctly."),
         ("Non-hallucination", "number", "AA-Omniscience Non-Hallucination Rate. 100% minus the share of responses classified as hallucinations. Abstaining does not count as a hallucination."),
-        ("Input cost", "cost", "Input tokens multiplied by the listed input rate per million. Uses the regular input tariff."),
-        ("Output cost", "cost", "Output tokens multiplied by the listed output rate per million."),
+        ("input", "cost", "Input tokens multiplied by the listed input rate per million. Uses the regular input tariff."),
+        ("output", "cost", "Output tokens multiplied by the listed output rate per million."),
+        ("sum", "cost", "Input cost plus output cost for the token counts entered above."),
     ]
     headers = []
     for index, (label, kind, description) in enumerate(columns):
@@ -425,7 +454,7 @@ def html_page(rows):
         cells = [numeric_cell(rank), f'<td data-value="{name}"><a href="{url}">{name}</a></td>']
         fields = ("input_usd_per_million", "output_usd_per_million")
         values = [row[field] for field in fields]
-        cells.extend(numeric_cell(value) for value in values)
+        cells.extend(numeric_cell(round_dollars(value)) for value in values)
         variant = row["benchmark_variant"]
         source = f"Artificial Analysis · {variant}" if variant else "Artificial Analysis"
         cached_from = row.get("benchmarks_cached_from")
@@ -438,6 +467,7 @@ def html_page(rows):
             cells.append(
                 f'<td data-value="" data-price="{rate}"><output for="{kind}-tokens">—</output></td>'
             )
+        cells.append('<td data-value="" data-kind="sum"><output>—</output></td>')
         lines.append("<tr>" + "".join(cells) + "</tr>")
 
     updated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z")
