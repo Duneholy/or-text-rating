@@ -248,10 +248,13 @@ HTML_PAGE = """<!doctype html>
   th { background: var(--elevated); font-size: 11px; line-height: 1.3; }
   th[aria-sort] { color: var(--accent); }
   th:nth-child(1) { width: 6%; }
-  th:nth-child(2) { width: 17%; }
-  th:nth-child(3), th:nth-child(4), th:nth-child(6) { width: 7%; }
-  th:nth-child(5), th:nth-child(7), th:nth-child(8), th:nth-child(10), th:nth-child(11) { width: 9%; }
+  th:nth-child(2) { width: 16%; }
+  th:nth-child(3), th:nth-child(4) { width: 7%; }
+  th:nth-child(5), th:nth-child(6) { width: 6%; }
+  th:nth-child(7), th:nth-child(8) { width: 9%; }
   th:nth-child(9) { width: 11%; }
+  th:nth-child(10), th:nth-child(11) { width: 8%; }
+  th:nth-child(12) { width: 7%; }
   th button, td { overflow-wrap: anywhere; }
   td { font: 11px/1.35 var(--mono); }
   td:nth-child(2) { font: 500 13px/1.35 var(--ui); }
@@ -336,6 +339,22 @@ function updateCost(cell, tokens) {
   cell.querySelector("output").value = cost === null ? "—" : dollars.format(cost);
 }
 
+function enteredCount(id) {
+  const tokens = document.querySelector(id).valueAsNumber;
+  return Number.isSafeInteger(tokens) && tokens >= 0 ? BigInt(tokens) : null;
+}
+
+function updateSum() {
+  const inputCount = enteredCount("#input-tokens");
+  const outputCount = enteredCount("#output-tokens");
+  const sum = inputCount === null || outputCount === null ? null : inputCount + outputCount;
+  const text = sum === null ? "" : sum.toString();
+  for (const cell of body.querySelectorAll("td[data-kind=sum]")) {
+    cell.dataset.value = text;
+    cell.querySelector("output").value = sum === null ? "—" : text;
+  }
+}
+
 const tooltip = document.querySelector("#column-tooltip");
 
 function showTooltip(cell, x, y) {
@@ -379,6 +398,7 @@ document.querySelectorAll(".calculator input").forEach((input) => {
   const outputs = [...body.querySelectorAll(`output[for="${input.id}"]`)];
   input.addEventListener("input", () => {
     for (const output of outputs) updateCost(output.closest("td"), input.valueAsNumber);
+    updateSum();
     if (headers[sortIndex].dataset.type === "cost") sortRows();
   });
 });
@@ -394,13 +414,14 @@ def html_page(rows):
         ("Model", "text", "Model name. The link opens its OpenRouter card."),
         ("Input, $", "number", "Listed price in USD per million input tokens."),
         ("Output, $", "number", "Listed price in USD per million output tokens."),
-        ("Intelligence", "number", "Artificial Analysis Intelligence Index. Composite score spanning reasoning, coding, science, and agent tasks."),
+        ("AAI", "number", "Artificial Analysis Intelligence Index. Composite score spanning reasoning, coding, science, and agent tasks."),
         ("HLE💎", "number", "HLE-Diamond. Percentage correct on challenging knowledge and reasoning questions."),
         ("AutoBench", "number", "AutomationBench-AA scores completion of simulated SaaS workflows through APIs. A guardrail violation gives zero credit for the task."),
         ("Fact accuracy", "number", "AA-Omniscience Accuracy. Percentage of factual questions answered correctly."),
         ("Non-hallucination", "number", "AA-Omniscience Non-Hallucination Rate. 100% minus the share of responses classified as hallucinations. Abstaining does not count as a hallucination."),
-        ("Input cost", "cost", "Input tokens multiplied by the listed input rate per million. Uses the regular input tariff."),
-        ("Output cost", "cost", "Output tokens multiplied by the listed output rate per million."),
+        ("input", "cost", "Input tokens multiplied by the listed input rate per million. Uses the regular input tariff."),
+        ("output", "cost", "Output tokens multiplied by the listed output rate per million."),
+        ("sum", "number", "Sum of the input and output token counts entered above."),
     ]
     headers = []
     for index, (label, kind, description) in enumerate(columns):
@@ -438,6 +459,7 @@ def html_page(rows):
             cells.append(
                 f'<td data-value="" data-price="{rate}"><output for="{kind}-tokens">—</output></td>'
             )
+        cells.append('<td data-value="" data-kind="sum"><output>—</output></td>')
         lines.append("<tr>" + "".join(cells) + "</tr>")
 
     updated = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M %Z")
